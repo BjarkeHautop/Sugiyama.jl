@@ -228,6 +228,31 @@ end
         end
         order2 = SugiOrder([[1, 2, 3, 4], [5, 6, 7, 8]], 8)
         @test bilayer_cross_count(g2, order2, 1) == 6
+
+        # edges out of one vertex never cross, whatever order they were added in
+        g3 = sugi_from_edges([(0, 3), (0, 2), (1, 3)], 4)
+        for v = 1:2
+            g3.verts[v].rank = 0
+        end
+        for v = 3:4
+            g3.verts[v].rank = 1
+        end
+        @test bilayer_cross_count(g3, SugiOrder([[1, 2], [3, 4]], 4), 1) == 0
+        @test bilayer_cross_count(g3, SugiOrder([[1, 2], [4, 3]], 4), 1) == 1
+    end
+
+    @testset "ordering removes a crossing hidden by edge order" begin
+        using Sugiyama: ordering
+        # the initial order [s0, s1] has one crossing; [s1, s0] has none
+        g = sugi_from_edges([(0, 2), (0, 3), (1, 2)], 4)
+        for v = 1:2
+            g.verts[v].rank = 1
+        end
+        for v = 3:4
+            g.verts[v].rank = 2
+        end
+        layers = ordering(g, :barycenter, true)
+        @test total_crossings(g, SugiOrder(layers, 4)) == 0
     end
 
     @testset "total crossings" begin

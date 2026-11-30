@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
+## [Unreleased]
+
+### Bug fixes
+
+- Crossing minimization no longer counts two edges leaving the same vertex as a crossing. Depending on the order edges were given in, this could hide a better vertex ordering and leave avoidable edge crossings in the layout.
+
 ## [1.0.1] - 2026-10-12
 
 ### Bug fixes

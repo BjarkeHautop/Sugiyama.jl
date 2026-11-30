@@ -172,12 +172,16 @@ end
 function bilayer_cross_count(g::SugiGraph, order::SugiOrder, rank::Int)
     north = order.layers[rank]
     south = order.layers[rank+1]
+    # Edges sharing a north vertex never cross, so each vertex's endpoints are
+    # sorted; otherwise `count_crossings` would count them as inversions.
     endpoints = Int[]
     for v in north
+        first = length(endpoints) + 1
         for n in out_neighbors(g, v)
             abs(g.verts[v].rank - g.verts[n].rank) == 1 || continue
             push!(endpoints, order.positions[n])
         end
+        sort!(view(endpoints, first:length(endpoints)))
     end
     return count_crossings(endpoints, length(south))
 end
