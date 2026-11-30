@@ -278,6 +278,7 @@ function layout_component!(g::SugiGraph, algo::SugiyamaLayout; want_paths::Bool 
     layouts = create_layouts(g, layers)
     align_to_smallest_width_layout!(layouts)
     xcoords = calculate_relative_coords(layouts)
+    straighten_long_edges!(g, layers, xcoords)
 
     n = _nv(g)
     xs = [xcoords[v] for v = 1:n]

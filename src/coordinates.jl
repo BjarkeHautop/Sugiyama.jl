@@ -252,6 +252,61 @@ function align_to_smallest_width_layout!(layouts::Vector{Dict{Int,Float64}})
     return layouts
 end
 
+# Averaging the 4 layouts can bend a long edge that each layout draws
+# straight on its own: the endpoints land between two layouts that disagree
+# about them, while the dummies, which all 4 agree on, stay put. This final
+# pass moves each dummy chain onto the straight line between its two real
+# endpoints. A chain is moved only if every dummy keeps its minimum
+# separation from both neighbors in its rank, so a partial move never adds
+# a bend and the order within each rank is kept.
+
+function _fits_at(
+    g::SugiGraph,
+    layers::Vector{Vector{Int}},
+    x::Dict{Int,Float64},
+    v::Int,
+    t::Float64,
+)
+    layer = layers[g.verts[v].rank]
+    p = g.verts[v].pos
+    if p > 1
+        u = layer[p-1]
+        t - x[u] >= (g.verts[v].width + g.verts[u].width) * 0.5 - 1e-9 || return false
+    end
+    if p < length(layer)
+        u = layer[p+1]
+        x[u] - t >= (g.verts[v].width + g.verts[u].width) * 0.5 - 1e-9 || return false
+    end
+    return true
+end
+
+function straighten_long_edges!(
+    g::SugiGraph,
+    layers::Vector{Vector{Int}},
+    x::Dict{Int,Float64},
+)
+    for u = 1:_nv(g)
+        g.verts[u].is_dummy && continue
+        for d in collect(out_neighbors(g, u))
+            g.verts[d].is_dummy || continue
+            chain = [d]
+            w = only(out_neighbors(g, d))
+            while g.verts[w].is_dummy
+                push!(chain, w)
+                w = only(out_neighbors(g, w))
+            end
+            ru, rw = g.verts[u].rank, g.verts[w].rank
+            targets =
+                [x[u] + (x[w] - x[u]) * (g.verts[c].rank - ru) / (rw - ru) for c in chain]
+            all(_fits_at(g, layers, x, c, t) for (c, t) in zip(chain, targets)) || continue
+            for (c, t) in zip(chain, targets)
+                x[c] = t
+            end
+        end
+    end
+    return x
+end
+
 """Average the two median x-coordinates (of the 4 alignment directions) for
 each vertex — "the average median is both order and separation preserving"
 (Brandes & Köpf, 2002)."""

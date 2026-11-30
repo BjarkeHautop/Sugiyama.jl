@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning].
 
 - Crossing minimization no longer counts two edges leaving the same vertex as a crossing. Depending on the order edges were given in, this could hide a better vertex ordering and leave avoidable edge crossings in the layout.
 
+### Other changes
+
+- Edges spanning several ranks are now drawn straight whenever the vertices around them leave room. Previously, combining the four Brandes & Köpf layouts could bend such an edge, even though each layout drew it straight.
+
 ## [1.0.1] - 2026-10-12
 
 ### Bug fixes

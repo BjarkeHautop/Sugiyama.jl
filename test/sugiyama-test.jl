@@ -698,6 +698,17 @@ end
         @test p13[2] != pos[1] && p13[2] != pos[3]
     end
 
+    @testset "long edge is straight when there is room" begin
+        # A -> X -> M -> Y and a direct A -> Y. The 4 Brandes & Köpf layouts
+        # disagree on where A and Y go, and averaging them bent A -> Y.
+        adj = [0 1 0 1; 0 0 1 0; 0 0 0 1; 0 0 0 0]
+        pos, paths = sugiyama_paths(adj; direction = :down)
+        p14 = paths[(1, 4)]
+        @test length(p14) == 4
+        @test all(p -> p[1] ≈ pos[1][1], p14)
+        @test pos[4][1] ≈ pos[1][1]
+    end
+
     @testset "reversed (back) edges still produce a correctly oriented path" begin
         # A -> B -> C -> A: C -> A is a back edge, implicitly reversed
         # internally, and also spans a rank gap.
