@@ -295,9 +295,10 @@ function straighten_long_edges!(
                 push!(chain, w)
                 w = only(out_neighbors(g, w))
             end
+            # Plain locals: capturing `w` (reassigned above) would box it.
             ru, rw = g.verts[u].rank, g.verts[w].rank
-            targets =
-                [x[u] + (x[w] - x[u]) * (g.verts[c].rank - ru) / (rw - ru) for c in chain]
+            xu, xw = x[u], x[w]
+            targets = [xu + (xw - xu) * (g.verts[c].rank - ru) / (rw - ru) for c in chain]
             all(_fits_at(g, layers, x, c, t) for (c, t) in zip(chain, targets)) || continue
             for (c, t) in zip(chain, targets)
                 x[c] = t
