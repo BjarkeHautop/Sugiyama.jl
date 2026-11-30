@@ -5,8 +5,8 @@ Below we use the [Makie](https://docs.makie.org/stable/) backend CairoMakie
 with [GraphMakie.jl](https://github.com/JuliaPlots/GraphMakie.jl) for plotting,
 and [Graphs.jl](https://github.com/JuliaGraphs/Graphs.jl) to build graphs. Any
 plotting package that accepts vertex positions works; see
-[Edge routing with CausalStructures](#edge-routing-with-causalstructures) for
-an example with
+[Plotting with CausalStructures](#plotting-with-causalstructures) for an
+example with
 [CausalStructures.jl](https://github.com/BjarkeHautop/CausalStructures.jl)
 instead:
 
@@ -93,46 +93,32 @@ add_edge!(disconnected, 3, 4)
 graphplot(disconnected; layout = SugiyamaLayout(), ilabels = repr.(1:nv(disconnected)))
 ```
 
-## Edge routing with CausalStructures
+## Plotting with CausalStructures
+
+If [CausalStructures.jl](https://github.com/BjarkeHautop/CausalStructures.jl)
+and Sugiyama.jl are both loaded, `plot` uses the Sugiyama layout for DAGs,
+including its edge routing. More examples are in the [Gallery](10-gallery.md).
 
 ```@example quick
 using CausalStructures
-```
 
-Here we use [CausalStructures.jl](https://github.com/BjarkeHautop/CausalStructures.jl), for generating and plotting a DAG:
-
-```@example quick
 dag = DAG("A --> X, A --> B, X --> Y, B --> Y, A --> Y")
-
-ns = nodes(dag)
-node_index = Dict(n => i for (i, n) in enumerate(ns))
-
-adj = zeros(Int, length(ns), length(ns))
-for e in CausalStructures.edges(dag)
-    adj[node_index[e.src], node_index[e.dst]] = 1
-end
-
-positions = sugiyama(adj)
-plot(dag; layout = positions)
+plot(dag)
 ```
 
-CausalStructures does automatic edge routing via Bezier curves if needed, but
-instead of falling back to that, we can use [`sugiyama_paths`](@ref) for the routing sugiyama uses. Alongside the positions, it returns
-`edge_paths`, a `Dict` mapping each `(i, j)` edge to the polyline it
-should be drawn as: `positions[i]`, then one bend point per rank the edge
-spans, then `positions[j]`:
+## Edge routing
+
+Edges spanning more than one rank are routed around the vertices in between.
+[`sugiyama_paths`](@ref) returns these routes along with the positions, as a
+`Dict` from each edge `(i, j)` to a polyline: `positions[i]`, one bend point
+for each rank the edge passes, and `positions[j]`. Below, the edge from 1 to
+3 passes the rank of vertex 2:
 
 ```@example quick
-positions, edge_paths = sugiyama_paths(adj)
-edge_paths[(node_index[:A], node_index[:Y])]
-```
+chain = [0 1 1;
+         0 0 1;
+         0 0 0]
 
-`plot` accepts this directly as its own `edge_paths` keyword (keyed by
-node name rather than index here):
-
-```@example quick
-name_of = Dict(i => n for (n, i) in node_index)
-named_paths = Dict((name_of[i], name_of[j]) => path for ((i, j), path) in edge_paths)
-
-plot(dag; layout = positions, edge_paths = named_paths)
+positions, edge_paths = sugiyama_paths(chain)
+edge_paths[(1, 3)]
 ```

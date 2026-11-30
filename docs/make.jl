@@ -69,7 +69,7 @@ makedocs(;
         canonical = "https://BjarkeHautop.github.io/Sugiyama.jl",
         repolink = "https://github.com/BjarkeHautop/Sugiyama.jl",
         example_size_threshold = nothing,
-        size_threshold_ignore = ["05-quick-guide.md"],
+        size_threshold_ignore = ["05-quick-guide.md", "10-gallery.md"],
     ),
     pages = list_pages(),
     plugins = [CodeBlocks(line_numbers = false)],
