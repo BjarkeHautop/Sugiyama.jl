@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning].
 ### Bug fixes
 
 - Crossing minimization no longer counts two edges leaving the same vertex as a crossing. Depending on the order edges were given in, this could hide a better vertex ordering and leave avoidable edge crossings in the layout.
+- Before combining the four Brandes & Köpf layouts, the two left-aligned layouts are now shifted toward the narrowest layout instead of away from it. Previously, in some graphs this skewed the final x-coordinates.
 
 ### Other changes
 

@@ -558,6 +558,23 @@ end
 end
 
 # ---- End-to-end API-level tests -----------------------------------
+@testitem "align_to_smallest_width_layout!" begin
+    using Sugiyama: align_to_smallest_width_layout!
+
+    # odd layouts are left-aligned, even ones right-aligned; layout 1 is narrowest
+    layouts = [
+        Dict(1 => 0.0, 2 => 1.0),
+        Dict(1 => -2.0, 2 => 2.0),
+        Dict(1 => 5.0, 2 => 8.0),
+        Dict(1 => 0.0, 2 => 4.0),
+    ]
+    align_to_smallest_width_layout!(layouts)
+    @test minimum(values(layouts[1])) == 0.0
+    @test minimum(values(layouts[3])) == 0.0
+    @test maximum(values(layouts[2])) == 1.0
+    @test maximum(values(layouts[4])) == 1.0
+end
+
 @testitem "end-to-end layout()" begin
     using Graphs: wheel_graph, SimpleDiGraph, edges, adjacency_matrix, path_digraph
     using GeometryBasics: Point

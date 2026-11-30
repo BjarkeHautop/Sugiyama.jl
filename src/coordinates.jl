@@ -243,7 +243,7 @@ function align_to_smallest_width_layout!(layouts::Vector{Dict{Int,Float64}})
 
     for (i, layout) in enumerate(layouts)
         shift =
-            isodd(i) ? min_max[i][1] - min_max[min_width][1] :
+            isodd(i) ? min_max[min_width][1] - min_max[i][1] :
             min_max[min_width][2] - min_max[i][2]
         for k in keys(layout)
             layout[k] += shift
